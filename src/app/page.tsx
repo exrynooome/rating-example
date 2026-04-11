@@ -1,4 +1,4 @@
-import { getCached, scrape } from "@/utils/parser";
+import { getData } from "@/utils/parser";
 
 const OGRN_LIST = [
     "1214700019951",
@@ -6,16 +6,10 @@ const OGRN_LIST = [
     "1032700582133",
 ];
 
-async function getCompany(ogrn: string) {
-    try {
-        return getCached(ogrn) ?? await scrape(ogrn);
-    } catch {
-        return null;
-    }
-}
-
 export default async function Home() {
-    const results = await Promise.all(OGRN_LIST.map(getCompany));
+    const results = await Promise.all(
+        OGRN_LIST.map((ogrn) => getData(ogrn).catch(() => null))
+    );
     const companies = results.filter(Boolean);
 
     return (

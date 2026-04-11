@@ -1,4 +1,4 @@
-import { scrape, getCached } from "@/utils/parser";
+import { getData } from "@/utils/parser";
 
 interface Props {
     params: Promise<{ ogrn: string }>;
@@ -6,7 +6,7 @@ interface Props {
 
 export default async function CompanyPage({ params }: Props) {
     const { ogrn } = await params;
-    const data = getCached(ogrn) ?? await scrape(ogrn);
+    const data = await getData(ogrn);
 
     return (
         <main>

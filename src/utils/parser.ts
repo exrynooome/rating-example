@@ -44,16 +44,22 @@ function extractByKey(html: string, key: string, occurrence = 1): Record<string,
     throw new Error(`Не удалось найти конец объекта для "${key}"`);
 }
 
-const cache = new Map<string, { data: CompanyData; cachedAt: number }>();
-const CACHE_TTL_MS = 23 * 60 * 60 * 1000;
+export async function getData(ogrn: string): Promise<CompanyData> {
+    const filePath = path.join(process.cwd(), "data", `${ogrn}_latest.json`);
 
-export function getCached(ogrn: string): CompanyData | null {
-    const entry = cache.get(ogrn);
-    if (!entry || Date.now() - entry.cachedAt > CACHE_TTL_MS) {
-        cache.delete(ogrn);
-        return null;
+    try {
+        const raw = await fs.readFile(filePath, "utf-8");
+        const cached = JSON.parse(raw) as CompanyData;
+        const age = Date.now() - new Date(cached.scrapedAt).getTime();
+
+        if (age < 23 * 60 * 60 * 1000) {
+            return cached;
+        }
+
+        return scrape(ogrn);
+    } catch {
+        return scrape(ogrn);
     }
-    return entry.data;
 }
 
 export async function scrape(ogrn: string): Promise<CompanyData> {
@@ -86,7 +92,6 @@ export async function scrape(ogrn: string): Promise<CompanyData> {
         sourceUrl: `${base}/`,
     };
 
-    cache.set(ogrn, { data, cachedAt: Date.now() });
     await saveToDisk(data);
     return data;
 }
