@@ -52,7 +52,7 @@ export async function getData(ogrn: string): Promise<CompanyData> {
         const cached = JSON.parse(raw) as CompanyData;
         const age = Date.now() - new Date(cached.scrapedAt).getTime();
 
-        if (age < 23 * 60 * 60 * 1000) {
+        if (age < 24 * 60 * 60 * 1000) {
             return cached;
         }
 
